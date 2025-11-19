@@ -157,6 +157,7 @@ void https_get_task(void *pvParameters)
         ESP_LOGI(TAG, "Cipher suite is %s", mbedtls_ssl_get_ciphersuite(&ssl));
 
         printf("WiFi + BLE + mbedtls init, Heap: %lu, min heap: %lu\n", esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
+        printf("Internal Heap: %lu, min heap: %u\n", esp_get_free_internal_heap_size(), heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT | MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
 
         ESP_LOGI(TAG, "Writing HTTP request...");
 
@@ -225,6 +226,7 @@ void https_get_task(void *pvParameters)
         static int request_count;
         ESP_LOGI(TAG, "Completed %d requests", ++request_count);
         printf("It is test over, Heap: %lu, min heap: %lu\n", esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
+        printf("Internal Heap: %lu, min heap: %u\n", esp_get_free_internal_heap_size(), heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT | MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
 
         while (1) {
             vTaskDelay(1000 / portTICK_PERIOD_MS);

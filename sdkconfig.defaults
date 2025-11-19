@@ -9,7 +9,6 @@ CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y"
 #
 CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
-CONFIG_BT_LE_SLEEP_ENABLE=y
 
 #
 # Wireless Coexistence
@@ -19,22 +18,184 @@ CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
 # end of Wireless Coexistence
 
 #
-# Power Management
-#
-CONFIG_PM_ENABLE=y
-# end of Power Management
-
-
-#
 # FreeRTOS
 #
 CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
 CONFIG_FREERTOS_IDLE_TIME_BEFORE_SLEEP=3
 # end of FreeRTOS
 
+
+# @@@@@@ Optimize based on IDF document @@@@@@@@@
+
 #
-# Main XTAL Config
+# ESP Ringbuf
 #
-CONFIG_XTAL_FREQ_26=y
-CONFIG_XTAL_FREQ=26
-# end of Main XTAL Config
+CONFIG_RINGBUF_PLACE_FUNCTIONS_INTO_FLASH=y
+CONFIG_RINGBUF_PLACE_ISR_FUNCTIONS_INTO_FLASH=y
+# end of ESP Ringbuf
+
+#
+# ESP Timer (High Resolution Timer)
+#
+CONFIG_ESP_TIMER_TASK_STACK_SIZE=2048
+# end of ESP Timer (High Resolution Timer)
+
+#
+# Wi-Fi
+#
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=10
+CONFIG_ESP_WIFI_IRAM_OPT=n
+CONFIG_ESP_WIFI_RX_IRAM_OPT=n
+CONFIG_ESP_WIFI_EXTRA_IRAM_OPT=n
+CONFIG_ESP_WIFI_SLP_IRAM_OPT=n
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+
+# end of Wi-Fi
+
+#
+# ESP PSRAM
+#
+CONFIG_SPIRAM=y
+
+#
+# SPI RAM config
+#
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=1024
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+CONFIG_SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY=y
+# end of SPI RAM config
+# end of ESP PSRAM
+
+#
+# FreeRTOS
+#
+
+CONFIG_FREERTOS_IDLE_TASK_STACKSIZE=1160
+CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
+
+# end of FreeRTOS
+
+#
+# LWIP
+#
+CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=2048
+
+#
+# TCP
+#
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=4096
+CONFIG_LWIP_TCP_WND_DEFAULT=5760
+# end of TCP
+
+# end of LWIP
+
+#
+# mbedTLS
+#
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CA_CERT=y
+
+CONFIG_MBEDTLS_TLS_CLIENT_ONLY=y
+
+
+#
+# ESP-Driver:SPI Configurations
+#
+CONFIG_SPI_SLAVE_IN_IRAM=n
+CONFIG_SPI_SLAVE_ISR_IN_IRAM=n
+# end of ESP-Driver:SPI Configurations
+
+#
+# Newlib
+#
+CONFIG_LIBC_LOCKS_PLACE_IN_IRAM=n
+CONFIG_NEWLIB_NANO_FORMAT=y
+# end of Newlib
+
+#
+# ESP Ringbuf
+#
+CONFIG_RINGBUF_PLACE_FUNCTIONS_INTO_FLASH=y
+# end of ESP Ringbuf
+
+#
+# Event Loop Library
+#
+CONFIG_ESP_EVENT_POST_FROM_ISR=n
+CONFIG_ESP_EVENT_POST_FROM_IRAM_ISR=n
+# end of Event Loop Library
+
+#
+# Hardware Abstraction Layer (HAL) and Low Level (LL)
+#
+CONFIG_HAL_ASSERTION_DISABLE=y
+CONFIG_HAL_DEFAULT_ASSERTION_LEVEL=0
+# end of Hardware Abstraction Layer (HAL) and Low Level (LL)
+
+# @@@@@@ Opt.2 More in-depth optimization, ensure security @@@@@
+
+#
+# Compiler options
+#
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_SILENT=y
+CONFIG_COMPILER_SAVE_RESTORE_LIBCALLS=y
+
+# end of Compiler options
+
+#
+# Bluetooth
+#
+
+CONFIG_BT_CTRL_RUN_IN_FLASH_ONLY=y
+
+#
+# SPI Flash driver
+#
+CONFIG_SPI_FLASH_ROM_IMPL=n
+CONFIG_SPI_FLASH_AUTO_SUSPEND=y
+
+CONFIG_HEAP_PLACE_FUNCTION_INTO_FLASH=y
+
+#######################################################################################################################
+# Options that will enable IRAM reduction option that are only usable together with flash auto-suspend
+#######################################################################################################################
+
+# SPI Flash Auto Suspend
+CONFIG_SPI_FLASH_AUTO_SUSPEND=y
+CONFIG_SPI_FLASH_PLACE_FUNCTIONS_IN_IRAM=n
+CONFIG_SPI_FLASH_AUTO_CHECK_SUSPEND_STATUS=y
+
+# System
+CONFIG_LIBC_MISC_IN_IRAM=n
+CONFIG_ESP_TIMER_IN_IRAM=n
+CONFIG_ESP_INTR_IN_IRAM=n
+CONFIG_LOG_IN_IRAM=n
+CONFIG_ESP_ROM_PRINT_IN_IRAM=n
+
+# esp_system related options
+CONFIG_ESP_PANIC_HANDLER_IRAM=n
+CONFIG_ESP_SYSTEM_IN_IRAM=n
+
+# Low power related options
+CONFIG_PM_SLEEP_FUNC_IN_IRAM=n
+CONFIG_PM_RTOS_IDLE_OPT=n
+CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=n
+CONFIG_PM_SLP_IRAM_OPT=n
+CONFIG_ESP_REGI2C_CTRL_FUNC_IN_IRAM=n
+
+# System common
+CONFIG_ESP_PERIPH_CTRL_FUNC_IN_IRAM=n
+
+# Phy related options
+CONFIG_ESP_PHY_IRAM_OPT=n
+#######################################################################################################################
+# Options that will enable IRAM reduction option that are not necessarily safe for all use-cases
+#######################################################################################################################
+CONFIG_RINGBUF_PLACE_ISR_FUNCTIONS_INTO_FLASH=y
+CONFIG_FREERTOS_PLACE_ISR_FUNCTIONS_INTO_FLASH=y
+

@@ -59,6 +59,14 @@ static const char *TAG = "wifi_prph_coex";
 
 static int s_retry_num = 0;
 
+void printf_heap(const char *name)
+{
+    printf("%s,total Heap: %lu, min heap: %lu\n", name, esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
+#if CONFIG_SPIRAM
+    printf("Internal Heap: %lu, min heap: %u\n", esp_get_free_internal_heap_size(), heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT | MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
+#endif
+}
+
 static void event_handler(void* arg, esp_event_base_t event_base,
                                 int32_t event_id, void* event_data)
 {
@@ -429,7 +437,7 @@ void
 app_main(void)
 {
     int rc;
-    printf("App main start, Heap: %lu, min heap: %lu\n", esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
+    printf_heap("App main start");
 
     /* Initialize NVS — it is used to store PHY calibration data */
     esp_err_t ret = nvs_flash_init();
@@ -439,21 +447,9 @@ app_main(void)
     }
     ESP_ERROR_CHECK(ret);
 
-    // Configure dynamic frequency scaling:
-    // maximum and minimum frequencies are set in sdkconfig,
-    // automatic light sleep is enabled if tickless idle support is enabled.
-    esp_pm_config_t pm_config = {
-        .max_freq_mhz = CONFIG_EXAMPLE_MAX_CPU_FREQ_MHZ,
-        .min_freq_mhz = CONFIG_EXAMPLE_MIN_CPU_FREQ_MHZ,
-#if CONFIG_FREERTOS_USE_TICKLESS_IDLE
-        .light_sleep_enable = true
-#endif
-    };
-    ESP_ERROR_CHECK( esp_pm_configure(&pm_config) );
-
-    ESP_LOGI(TAG, "power save on");
     wifi_init_sta();
-    printf("WiFi init, Heap: %lu, min heap: %lu\n", esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
+    //printf("WiFi init, Heap: %lu, min heap: %lu\n", esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
+    printf_heap("WiFi init");
 
     ret = nimble_port_init();
     if (ret != ESP_OK) {
@@ -477,6 +473,13 @@ app_main(void)
     ble_store_config_init();
 
     nimble_port_freertos_init(bleprph_host_task);
-    printf("WiFi + BLE init, Heap: %lu, min heap: %lu\n", esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
-    xTaskCreate(&https_get_task, "https_get_task", 8192, NULL, 5, NULL);
+    //printf("WiFi + BLE init, Heap: %lu, min heap: %lu\n", esp_get_free_heap_size(), esp_get_minimum_free_heap_size());
+    printf_heap("WiFi + BLE init");
+    
+    size_t size_stack = 8192;
+    StackType_t *stack_for_task = (StackType_t *) heap_caps_calloc(1, size_stack, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    printf("init_task: current addr_stack = %p, stack_for_task = %p\n", esp_cpu_get_sp(), stack_for_task);
+    static StaticTask_t task_buf;
+    xTaskCreateStaticPinnedToCore(https_get_task, "https_get_task", size_stack, NULL, 5, stack_for_task, &task_buf, tskNO_AFFINITY);
+    //xTaskCreate(&https_get_task, "https_get_task", 8192, NULL, 5, NULL);
 }
